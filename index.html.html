@@ -1,0 +1,2133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MistiPOS ERP v4 — Control Maestro Multiempresa & POS</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --card: #ffffff;
+      --app-bg: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #0ea5e9;
+      --master: #7c3aed;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+      --shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+    body { background: var(--app-bg); color: var(--text); min-height: 100vh; }
+
+    /* LOGIN SCREEN */
+    #login-view {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0284c7 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-box {
+      background: #fff;
+      width: 100%;
+      max-width: 460px;
+      border-radius: 18px;
+      padding: 30px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+    }
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .brand-logo {
+      width: 42px; height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 18px;
+    }
+    .login-box h1 { font-size: 22px; font-weight: 800; color: #0f172a; }
+    .login-box p.sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+    .form-group { margin-bottom: 13px; }
+    .form-group label { display: block; font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 5px; text-transform: uppercase; letter-spacing: .03em; }
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+      transition: border-color .15s;
+    }
+    .form-control:focus { outline: none; border-color: var(--primary); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 16px; border-radius: 9px; font-size: 14px; font-weight: 600;
+      border: none; cursor: pointer; transition: all .15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-master { background: linear-gradient(135deg, #6d28d9, #4f46e5); color: #fff; }
+    .btn-master:hover { filter: brightness(1.06); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { filter: brightness(0.94); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: #fff; border: 1.5px solid var(--border); color: #334155; }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 7px; }
+    .btn-block { width: 100%; padding: 12px; font-size: 15px; }
+
+    .master-card-login {
+      background: #f5f3ff;
+      border: 1.5px solid #c4b5fd;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .demo-presets {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+    .demo-presets span { display: block; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+    .preset-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .preset-btn {
+      padding: 8px 6px; font-size: 11px; font-weight: 600;
+      border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc;
+      cursor: pointer; text-align: center; color: #1e293b;
+    }
+    .preset-btn:hover { border-color: var(--primary); background: #eff6ff; color: var(--primary); }
+
+    /* MAIN APP LAYOUT */
+    #app-view { display: none; min-height: 100vh; }
+    .layout { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 260px;
+      background: var(--bg);
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .sidebar-header {
+      padding: 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .sidebar-header h2 { font-size: 17px; font-weight: 800; color: #fff; }
+    .sidebar-header small { display: block; font-size: 11px; color: #94a3b8; }
+    .company-pill {
+      margin: 14px 16px 6px;
+      padding: 10px 12px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+    }
+    .company-pill .cname { font-size: 13px; font-weight: 700; color: #fff; }
+    .company-pill .cbranch { font-size: 11px; color: #38bdf8; margin-top: 2px; }
+    .nav { padding: 10px 12px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn {
+      width: 100%; text-align: left; padding: 11px 14px; border-radius: 9px;
+      background: transparent; border: none; color: #cbd5e1; font-size: 14px; font-weight: 500;
+      cursor: pointer; display: flex; align-items: center; gap: 10px; transition: all .15s;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.07); color: #fff; }
+    .nav-btn.active { background: var(--primary); color: #fff; font-weight: 600; }
+    .nav-btn.master-tab.active { background: var(--master); color: #fff; }
+    .sidebar-footer { padding: 16px; border-top: 1px solid rgba(255,255,255,0.08); }
+
+    .main { flex: 1; display: flex; flex-direction: column; overflow-x: hidden; }
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .topbar-left h3 { font-size: 18px; font-weight: 700; }
+    .topbar-left p { font-size: 12px; color: var(--muted); }
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-red { background: #fee2e2; color: #991b1b; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-purple { background: #ede9fe; color: #5b21b6; }
+    .badge-slate { background: #e2e8f0; color: #334155; }
+
+    .content { padding: 24px; flex: 1; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* CARDS & GRIDS */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 22px; }
+    .card {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 26px; font-weight: 800; margin: 6px 0 4px; color: #0f172a; }
+    .kpi-sub { font-size: 12px; color: var(--success); font-weight: 500; }
+
+    .grid-2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; }
+    .grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+    @media (max-width: 980px) {
+      .layout { flex-direction: column; }
+      .sidebar {
+        width: 100%;
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+      }
+      .sidebar-header {
+        padding: 10px 16px;
+        justify-content: space-between;
+      }
+      .company-pill {
+        margin: 6px 12px;
+        padding: 8px 12px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px 12px;
+      }
+      .company-pill .cname { width: 100%; font-size: 13px; }
+      .company-pill .cbranch { margin-top: 0; }
+      .nav {
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 8px 12px 10px;
+        gap: 6px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .nav::-webkit-scrollbar { display: none; }
+      .nav-btn {
+        width: auto;
+        white-space: nowrap;
+        padding: 8px 12px;
+        font-size: 13px;
+        flex-shrink: 0;
+        background: rgba(255,255,255,0.06);
+      }
+      .sidebar-footer {
+        display: flex;
+        gap: 8px;
+        padding: 6px 12px 10px;
+      }
+      .sidebar-footer .btn { margin-bottom: 0 !important; flex: 1; padding: 8px; font-size: 12px; }
+      .topbar { padding: 12px 16px; }
+      .topbar-left h3 { font-size: 16px; }
+      .content { padding: 14px; padding-bottom: 84px; }
+      .card { padding: 14px; }
+      .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .kpi-val { font-size: 20px; }
+      .grid-2, .grid-equal, .pos-layout { grid-template-columns: 1fr !important; }
+      .product-grid { grid-template-columns: repeat(2, 1fr); gap: 9px; max-height: 360px; }
+      .prod-card { padding: 10px; }
+      .prod-name { font-size: 12.5px; }
+      .cart-panel { position: static; }
+      .perm-grid { grid-template-columns: 1fr; }
+      .preset-grid { grid-template-columns: 1fr; }
+      .login-box { padding: 20px 16px; }
+      .form-control, select, input { font-size: 16px !important; }
+      table { font-size: 12.5px; }
+      th, td { padding: 8px 9px; }
+    }
+
+    @media (max-width: 420px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    #mobile-cart-bar { display: none; }
+    @media (max-width: 980px) {
+      #mobile-cart-bar.visible {
+        display: flex;
+        position: fixed;
+        bottom: 12px;
+        left: 12px;
+        right: 12px;
+        background: #0f172a;
+        color: #fff;
+        padding: 12px 16px;
+        border-radius: 14px;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.4);
+        z-index: 40;
+        border: 1px solid rgba(56, 189, 248, 0.35);
+      }
+    }
+
+    /* TABLES */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th { text-align: left; padding: 11px 12px; background: #f8fafc; color: #475569; font-weight: 700; font-size: 12px; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+    td { padding: 11px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    tr:hover td { background: #f8fafc; }
+
+    /* POS TERMINAL */
+    .pos-layout { display: grid; grid-template-columns: 1.45fr 1fr; gap: 20px; align-items: start; }
+    .pos-search-bar { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .cat-pills { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+    .cat-pill {
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: #fff; cursor: pointer; color: #475569;
+    }
+    .cat-pill.active { background: var(--bg); color: #fff; border-color: var(--bg); }
+    .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px; max-height: 540px; overflow-y: auto; padding-right: 4px; }
+    .prod-card {
+      background: #fff; border: 1.5px solid var(--border); border-radius: 11px; padding: 12px;
+      cursor: pointer; transition: all .15s; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .prod-card:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: var(--shadow); }
+    .prod-card.out { opacity: 0.5; cursor: not-allowed; }
+    .prod-sku { font-size: 10px; font-weight: 700; color: var(--muted); }
+    .prod-name { font-size: 13.5px; font-weight: 700; margin: 4px 0 8px; line-height: 1.3; }
+    .prod-bottom { display: flex; justify-content: space-between; align-items: center; }
+    .prod-price { font-size: 15px; font-weight: 800; color: var(--primary); }
+    .prod-stock { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: #f1f5f9; }
+    .prod-stock.low { background: #fef3c7; color: #b45309; }
+
+    .cart-panel { position: sticky; top: 16px; }
+    .cart-items { max-height: 270px; overflow-y: auto; margin: 12px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .cart-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+    .cart-row:last-child { border-bottom: none; }
+    .qty-box { display: inline-flex; align-items: center; gap: 6px; background: #f1f5f9; border-radius: 7px; padding: 2px 6px; }
+    .qty-btn { width: 22px; height: 22px; border: none; background: #fff; border-radius: 5px; font-weight: 700; cursor: pointer; }
+    .totals-box { background: #f8fafc; padding: 12px; border-radius: 10px; margin-bottom: 12px; }
+    .tot-line { display: flex; justify-content: space-between; font-size: 13px; color: #475569; margin-bottom: 4px; }
+    .tot-grand { display: flex; justify-content: space-between; font-size: 19px; font-weight: 800; color: #0f172a; padding-top: 6px; border-top: 1px dashed #cbd5e1; margin-top: 6px; }
+
+    /* PERMISSIONS CHECKBOX GRID */
+    .perm-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .perm-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #f8fafc;
+      user-select: none;
+    }
+    .perm-item input { accent-color: var(--primary); width: 15px; height: 15px; cursor: pointer; }
+
+    /* MODAL & RECEIPT */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.6);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 14px; width: 100%; max-width: 480px;
+      padding: 24px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35); max-height: 90vh; overflow-y: auto;
+    }
+    .ticket {
+      font-family: "Courier New", Courier, monospace;
+      background: #fffbeb;
+      border: 1px dashed #94a3b8;
+      padding: 18px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: #0f172a;
+      line-height: 1.45;
+    }
+    .ticket-center { text-align: center; }
+    .ticket-hr { border-top: 1px dashed #64748b; margin: 8px 0; }
+
+    .bar-list { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+    .bar-item label { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
+    .bar-track { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 999px; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printable-ticket, #printable-ticket * { visibility: visible; }
+      #printable-ticket { position: fixed; left: 0; top: 0; width: 80mm; border: none; background: #fff; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- VISTA DE INICIO DE SESIÓN -->
+  <div id="login-view">
+    <div class="login-box">
+      <div class="brand-badge">
+        <div class="brand-logo">MP</div>
+        <div>
+          <h1>MistiPOS ERP</h1>
+          <span style="font-size:11px; color:#2563eb; font-weight:700;">CONTROL MAESTRO MULTIEMPRESA • AREQUIPA</span>
+        </div>
+      </div>
+
+      <!-- ACCESO EXCLUSIVO PERFIL MAESTRO DEL CONSULTOR / DUEÑO -->
+      <div class="master-card-login">
+        <div>
+          <div style="font-size:12px; font-weight:800; color:#5b21b6;">👑 PERFIL MAESTRO (CONSULTOR)</div>
+          <div style="font-size:11px; color:#6d28d9;">Crear empresas y adaptar rubros • PIN: <strong>9999</strong></div>
+        </div>
+        <button class="btn btn-master btn-sm" onclick="loginAsMaster()">Entrar Maestro →</button>
+      </div>
+
+      <p class="sub">O ingresa con el perfil operativo de una empresa cliente:</p>
+
+      <div class="form-group">
+        <label>Empresa / Negocio Cliente</label>
+        <select id="login-company" class="form-control" onchange="syncLoginSelectors()">
+          <option value="ferreteria">Ferretería y Mat. Volcán S.A.C. (20604589123)</option>
+          <option value="minimarket">Minimarket Yanahuara Express E.I.R.L. (20608831245)</option>
+          <option value="restaurante">Brasas del Misti S.A.C. (20607741908)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Sucursal / Punto de Venta</label>
+        <select id="login-branch" class="form-control">
+          <option value="Tienda Principal - Av. Ejército">Tienda Principal - Av. Ejército</option>
+          <option value="Almacén - Parque Industrial">Almacén - Parque Industrial</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Usuario / Perfil de Acceso</label>
+        <select id="login-user" class="form-control" onchange="syncPinHint()">
+          <option value="u1">Jorge Salazar (Dueño) — [Administrador]</option>
+          <option value="u2">Rosa Condori (Caja 1) — [Cajero de Mostrador]</option>
+          <option value="u3">Luis Huamán (Almacén) — [Encargado de Almacén]</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>PIN de Seguridad (4 dígitos)</label>
+        <input type="password" id="login-pin" class="form-control" maxlength="4" value="1234" placeholder="Ingresa PIN (Ej. 1234)" />
+        <small id="pin-hint" style="display:block; margin-top:4px; font-size:11px; color:#2563eb; font-weight:600;">PIN demo autocompletado: 1234</small>
+      </div>
+
+      <button class="btn btn-primary btn-block" onclick="enterSystem()">Ingresar como Empresa →</button>
+
+      <div class="demo-presets">
+        <span>Acceso Rápido por Empresa Cliente:</span>
+        <div class="preset-grid">
+          <button class="preset-btn" onclick="quickDemo('ferreteria')">🔧 Ferretería<br><small>Av. Ejército</small></button>
+          <button class="preset-btn" onclick="quickDemo('minimarket')">🛒 Minimarket<br><small>Yanahuara</small></button>
+          <button class="preset-btn" onclick="quickDemo('restaurante')">🍔 Pollería/Rest.<br><small>Av. Dolores</small></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VISTA PRINCIPAL DEL SISTEMA -->
+  <div id="app-view">
+    <div class="layout">
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <div class="brand-logo" style="width:36px;height:36px;font-size:15px;">MP</div>
+          <div>
+            <h2>MistiPOS ERP</h2>
+            <small>SUNAT & Control Total</small>
+          </div>
+        </div>
+
+        <div class="company-pill">
+          <div class="cname" id="sb-company">-</div>
+          <div class="cbranch" id="sb-branch">-</div>
+          <div style="font-size:11px; color:#94a3b8; margin-top:4px;">Usuario: <strong id="sb-user" style="color:#fff;">-</strong></div>
+          <div style="font-size:11px; color:#c4b5fd; margin-top:2px;">Perfil: <strong id="sb-role">-</strong></div>
+        </div>
+
+        <nav class="nav">
+          <button class="nav-btn master-tab" data-tab="companies" onclick="switchTab('companies', this)">👑 Empresas y Rubros</button>
+          <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard', this)">📊 Panel Gerencial</button>
+          <button class="nav-btn" data-tab="pos" onclick="switchTab('pos', this)">🖥️ Punto de Venta (POS)</button>
+          <button class="nav-btn" data-tab="inventory" onclick="switchTab('inventory', this)">📦 Inventario y Kardex</button>
+          <button class="nav-btn" data-tab="cash" onclick="switchTab('cash', this)">💵 Control de Caja</button>
+          <button class="nav-btn" data-tab="sales" onclick="switchTab('sales', this)">🧾 Comprobantes SUNAT</button>
+          <button class="nav-btn" data-tab="users" onclick="switchTab('users', this)">🔐 Perfiles y Usuarios</button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <button class="btn btn-outline btn-sm" style="width:100%; margin-bottom:8px;" onclick="resetDemoData()">🔄 Restaurar Datos</button>
+          <button class="btn btn-danger btn-sm" style="width:100%;" onclick="logout()">Cambiar Perfil / Salir</button>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <main class="main">
+        <header class="topbar">
+          <div class="topbar-left">
+            <h3 id="page-title">Panel Gerencial</h3>
+            <p id="page-subtitle">Resumen operativo en tiempo real • Arequipa, Perú</p>
+          </div>
+          <div class="topbar-right">
+            <span id="master-mode-badge" class="badge badge-purple" style="display:none;">👑 MODO MAESTRO</span>
+            <span id="cash-status-badge" class="badge badge-green">● CAJA ABIERTA</span>
+            <span class="badge badge-blue" id="ruc-badge">RUC: 20604589123</span>
+            <button id="topbar-new-sale-btn" class="btn btn-primary btn-sm" onclick="switchTab('pos', document.querySelector('[data-tab=pos]'))">+ Nueva Venta</button>
+          </div>
+        </header>
+
+        <div class="content">
+          <!-- 0. GESTIÓN EXCLUSIVA DE EMPRESAS Y RUBROS (SOLO PERFIL MAESTRO) -->
+          <section id="tab-companies" class="tab-pane">
+            <div style="background:#f5f3ff; border:1.5px solid #c4b5fd; border-radius:12px; padding:14px 16px; margin-bottom:18px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+              <div>
+                <strong style="color:#5b21b6; font-size:14px;">👑 Zona Exclusiva del Perfil Maestro</strong>
+                <p style="font-size:12px; color:#6d28d9;">Solo desde este perfil puedes registrar nuevas empresas, editar sus datos o transformar su catálogo según el rubro del negocio.</p>
+              </div>
+              <span class="badge badge-purple">Acceso Restringido a Super Admin</span>
+            </div>
+
+            <div class="grid-2">
+              <div class="card">
+                <h4 style="margin-bottom:6px;">Empresas Registradas en la Plataforma</h4>
+                <p style="font-size:12px; color:var(--muted); margin-bottom:14px;">Selecciona una empresa para operarla, editar sus datos o cambiar su rubro.</p>
+                <div id="companies-list" style="display:flex; flex-direction:column; gap:12px;"></div>
+              </div>
+
+              <div class="card">
+                <h4 style="margin-bottom:6px;">+ Agregar Nueva Empresa Cliente</h4>
+                <p style="font-size:12px; color:var(--muted); margin-bottom:14px;">Configura el negocio con el rubro exacto del prospecto que vas a visitar.</p>
+                <div class="form-group">
+                  <label>Nombre Comercial / Razón Social</label>
+                  <input type="text" id="new-comp-name" class="form-control" placeholder="Ej. Botica San Camilo S.A.C." />
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                  <div class="form-group">
+                    <label>RUC (11 dígitos)</label>
+                    <input type="text" id="new-comp-ruc" class="form-control" placeholder="20609876543" />
+                  </div>
+                  <div class="form-group">
+                    <label>Rubro del Negocio</label>
+                    <select id="new-comp-template" class="form-control">
+                      <option value="ferreteria">🔧 Ferretería y Construcción</option>
+                      <option value="minimarket">🛒 Minimarket / Bodega</option>
+                      <option value="restaurante">🍔 Pollería / Restaurante</option>
+                      <option value="farmacia">💊 Farmacia / Botica</option>
+                      <option value="taller">🚗 Taller / Repuestos Automotriz</option>
+                      <option value="ropa">👕 Tienda de Ropa / Calzado</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Dirección / Zona en Arequipa</label>
+                  <input type="text" id="new-comp-addr" class="form-control" placeholder="Ej. Av. Goyeneche 412, Cercado - Arequipa" />
+                </div>
+                <div class="form-group">
+                  <label>Sucursal Principal</label>
+                  <input type="text" id="new-comp-branch" class="form-control" value="Sede Principal - Arequipa" />
+                </div>
+                <button class="btn btn-master btn-block" onclick="createCompany()">👑 Crear Empresa y Cargar Catálogo del Rubro</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 1. DASHBOARD -->
+          <section id="tab-dashboard" class="tab-pane active">
+            <div class="kpi-grid">
+              <div class="card">
+                <div class="kpi-label">Ventas de Hoy</div>
+                <div class="kpi-val" id="kpi-sales">S/ 0.00</div>
+                <div class="kpi-sub" id="kpi-tickets">0 comprobantes emitidos</div>
+              </div>
+              <div class="card">
+                <div class="kpi-label">Saldo Esperado en Caja</div>
+                <div class="kpi-val" id="kpi-cash">S/ 0.00</div>
+                <div class="kpi-sub">Incluye apertura + efectivo</div>
+              </div>
+              <div class="card">
+                <div class="kpi-label">Valor de Inventario</div>
+                <div class="kpi-val" id="kpi-inv-val">S/ 0.00</div>
+                <div class="kpi-sub" id="kpi-sku-count">0 productos activos</div>
+              </div>
+              <div class="card">
+                <div class="kpi-label">Alertas de Stock Bajo</div>
+                <div class="kpi-val" id="kpi-low-stock" style="color:var(--danger);">0</div>
+                <div class="kpi-sub" style="color:var(--muted);">Productos por reponer</div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card">
+                <h4 style="margin-bottom:12px;">Últimas Ventas Registradas</h4>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Comprobante</th>
+                        <th>Cliente</th>
+                        <th>Método</th>
+                        <th>Total</th>
+                        <th>Hora</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dash-recent-sales"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card">
+                <h4 style="margin-bottom:4px;">Ingresos por Método de Pago</h4>
+                <p style="font-size:12px; color:var(--muted);">Distribución de cobros en turno actual</p>
+                <div class="bar-list" id="payment-bars"></div>
+
+                <h4 style="margin:20px 0 8px;">Productos con Stock Crítico</h4>
+                <div id="dash-low-list" style="font-size:13px;"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. PUNTO DE VENTA (POS) -->
+          <section id="tab-pos" class="tab-pane">
+            <div class="pos-layout">
+              <div>
+                <div class="card">
+                  <div class="pos-search-bar">
+                    <input type="text" id="pos-search" class="form-control" style="flex:1;" placeholder="🔍 Buscar por nombre o SKU..." oninput="renderPOSProducts()" />
+                    <button class="btn btn-outline btn-sm" onclick="openQuickProductModal()">+ Producto Rápido</button>
+                  </div>
+                  <div class="cat-pills" id="pos-categories"></div>
+                  <div class="product-grid" id="pos-products"></div>
+                </div>
+              </div>
+
+              <div id="pos-cart-section" class="card cart-panel">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <h4>Ticket de Venta</h4>
+                  <button class="btn btn-outline btn-sm" onclick="clearCart()">Limpiar</button>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;">
+                  <div>
+                    <label style="font-size:11px; font-weight:700; color:var(--muted);">COMPROBANTE</label>
+                    <select id="pos-doc-type" class="form-control" style="padding:7px; font-size:13px;">
+                      <option value="BOLETA">Boleta Electrónica</option>
+                      <option value="FACTURA">Factura Electrónica</option>
+                      <option value="NOTA">Nota de Venta Interna</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style="font-size:11px; font-weight:700; color:var(--muted);">MÉTODO DE PAGO</label>
+                    <select id="pos-pay-method" class="form-control" style="padding:7px; font-size:13px;" onchange="toggleCashInput()">
+                      <option value="Efectivo">💵 Efectivo (S/)</option>
+                      <option value="Yape / Plin">📱 Yape / Plin</option>
+                      <option value="Tarjeta POS">💳 Tarjeta Visa/MC</option>
+                      <option value="Transferencia">🏦 Transferencia BCP/IBK</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1.3fr 1fr; gap:8px; margin-top:8px;">
+                  <input type="text" id="pos-client-name" class="form-control" style="padding:7px; font-size:13px;" placeholder="Cliente (Ej. Público General)" />
+                  <input type="text" id="pos-client-doc" class="form-control" style="padding:7px; font-size:13px;" placeholder="DNI / RUC" />
+                </div>
+
+                <div class="cart-items" id="pos-cart-items">
+                  <p style="text-align:center; color:var(--muted); padding:28px 0; font-size:13px;">Toca los productos para agregarlos al ticket.</p>
+                </div>
+
+                <div class="totals-box">
+                  <div class="tot-line"><span>Op. Gravada (Base)</span><span id="pos-subtotal">S/ 0.00</span></div>
+                  <div class="tot-line"><span>IGV (18%)</span><span id="pos-igv">S/ 0.00</span></div>
+                  <div class="tot-grand"><span>TOTAL A PAGAR</span><span id="pos-total">S/ 0.00</span></div>
+                </div>
+
+                <div id="cash-tender-box" style="margin-bottom:12px;">
+                  <div style="display:flex; gap:8px; align-items:center;">
+                    <input type="number" id="pos-received" class="form-control" placeholder="Monto recibido (S/)" oninput="calcChange()" />
+                    <div style="min-width:115px; text-align:right;">
+                      <div style="font-size:11px; color:var(--muted);">VUELTO</div>
+                      <strong id="pos-change" style="font-size:16px; color:var(--success);">S/ 0.00</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <button class="btn btn-success btn-block" onclick="completeSale()">✅ Emitir Comprobante y Cobrar</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. INVENTARIO -->
+          <section id="tab-inventory" class="tab-pane">
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+                <div>
+                  <h4>Catálogo e Inventario Valorizado</h4>
+                  <p style="font-size:12px; color:var(--muted);">Control de existencias, costos y reposición rápida</p>
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <input type="text" id="inv-search" class="form-control" style="width:210px;" placeholder="Filtrar producto o SKU..." oninput="renderInventory()" />
+                  <button class="btn btn-primary btn-sm" onclick="openQuickProductModal()">+ Nuevo Producto</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>SKU</th>
+                      <th>Producto</th>
+                      <th>Categoría</th>
+                      <th>Costo (S/)</th>
+                      <th>Precio Venta</th>
+                      <th>Stock Actual</th>
+                      <th>Estado</th>
+                      <th>Ajuste Rápido</th>
+                    </tr>
+                  </thead>
+                  <tbody id="inv-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. CONTROL DE CAJA -->
+          <section id="tab-cash" class="tab-pane">
+            <div class="kpi-grid">
+              <div class="card">
+                <div class="kpi-label">Fondo Inicial (Apertura)</div>
+                <div class="kpi-val" id="cash-open-val">S/ 0.00</div>
+              </div>
+              <div class="card">
+                <div class="kpi-label">Ventas en Efectivo</div>
+                <div class="kpi-val" id="cash-sales-val" style="color:var(--success);">+ S/ 0.00</div>
+              </div>
+              <div class="card">
+                <div class="kpi-label">Cobros Digitales (Yape/Tarjeta)</div>
+                <div class="kpi-val" id="cash-digital-val" style="color:var(--primary);">S/ 0.00</div>
+              </div>
+              <div class="card">
+                <div class="kpi-label">Gastos / Salidas de Caja</div>
+                <div class="kpi-val" id="cash-out-val" style="color:var(--danger);">- S/ 0.00</div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+                  <h4>Movimientos de Caja del Turno</h4>
+                  <div style="display:flex; gap:8px;">
+                    <button class="btn btn-outline btn-sm" onclick="openCashMoveModal()">+ Ingreso / Gasto</button>
+                    <button class="btn btn-danger btn-sm" id="btn-toggle-cash" onclick="toggleRegisterState()">Cerrar Turno</button>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Hora</th>
+                        <th>Concepto</th>
+                        <th>Tipo</th>
+                        <th>Método</th>
+                        <th>Monto</th>
+                      </tr>
+                    </thead>
+                    <tbody id="cash-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card">
+                <h4>Arqueo de Caja Físico</h4>
+                <p style="font-size:12px; color:var(--muted); margin-bottom:14px;">Compara el efectivo contado en gaveta contra el saldo del sistema.</p>
+                <div class="form-group">
+                  <label>Efectivo Esperado en Gaveta</label>
+                  <input type="text" id="arqueo-expected" class="form-control" readonly style="font-weight:700; background:#f8fafc;" />
+                </div>
+                <div class="form-group">
+                  <label>Efectivo Real Contado por Cajero (S/)</label>
+                  <input type="number" id="arqueo-counted" class="form-control" placeholder="Ingresa el monto contado..." oninput="calcArqueoDiff()" />
+                </div>
+                <div id="arqueo-result" style="padding:12px; border-radius:9px; background:#f8fafc; font-size:13px; font-weight:600;">
+                  Ingresa el efectivo contado para verificar cuadre.
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 5. COMPROBANTES SUNAT -->
+          <section id="tab-sales" class="tab-pane">
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+                <div>
+                  <h4>Historial de Comprobantes Emitidos</h4>
+                  <p style="font-size:12px; color:var(--muted);">Boletas, Facturas y Notas de Venta listas para reimprimir o exportar</p>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="exportSalesCSV()">📥 Exportar Excel (CSV)</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Serie - Número</th>
+                      <th>Tipo</th>
+                      <th>Cliente / Doc</th>
+                      <th>Método</th>
+                      <th>IGV (18%)</th>
+                      <th>Total</th>
+                      <th>Estado SUNAT</th>
+                      <th>Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sales-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- 6. PERFILES Y USUARIOS DE EMPRESA -->
+          <section id="tab-users" class="tab-pane">
+            <div class="grid-equal" style="margin-bottom:20px;">
+              <div class="card">
+                <h4 style="margin-bottom:4px;">1. Crear Perfil Operativo (Rol)</h4>
+                <p style="font-size:12px; color:var(--muted); margin-bottom:14px;">Define permisos operativos dentro de la empresa (solo el Perfil Maestro gestiona empresas).</p>
+
+                <div class="form-group">
+                  <label>Nombre del Perfil / Cargo</label>
+                  <input type="text" id="new-role-name" class="form-control" placeholder="Ej. Supervisor de Tienda, Vendedor..." />
+                </div>
+
+                <div class="form-group">
+                  <label>Módulos Permitidos</label>
+                  <div class="perm-grid" id="new-role-perms">
+                    <label class="perm-item"><input type="checkbox" value="dashboard" /> 📊 Panel Gerencial</label>
+                    <label class="perm-item"><input type="checkbox" value="pos" checked /> 🖥️ Punto de Venta (POS)</label>
+                    <label class="perm-item"><input type="checkbox" value="inventory" /> 📦 Inventario y Kardex</label>
+                    <label class="perm-item"><input type="checkbox" value="cash" checked /> 💵 Control de Caja</label>
+                    <label class="perm-item"><input type="checkbox" value="sales" checked /> 🧾 Comprobantes SUNAT</label>
+                    <label class="perm-item"><input type="checkbox" value="users" /> 🔐 Perfiles y Usuarios</label>
+                  </div>
+                </div>
+
+                <button class="btn btn-primary btn-block" onclick="createRoleProfile()">+ Guardar Nuevo Perfil</button>
+              </div>
+
+              <div class="card">
+                <h4 style="margin-bottom:4px;">2. Crear Usuario para esta Empresa</h4>
+                <p style="font-size:12px; color:var(--muted); margin-bottom:14px;">Asigna un perfil y un PIN de 4 dígitos al trabajador.</p>
+
+                <div class="form-group">
+                  <label>Nombre Completo del Trabajador</label>
+                  <input type="text" id="new-user-name" class="form-control" placeholder="Ej. María Quispe (Caja Tarde)" />
+                </div>
+
+                <div style="display:grid; grid-template-columns:1.3fr 1fr; gap:10px;">
+                  <div class="form-group">
+                    <label>Perfil Asignado</label>
+                    <select id="new-user-role" class="form-control"></select>
+                  </div>
+                  <div class="form-group">
+                    <label>PIN Acceso (4 dígitos)</label>
+                    <input type="text" id="new-user-pin" class="form-control" maxlength="4" placeholder="Ej. 4580" />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label>Sucursal Asignada</label>
+                  <select id="new-user-branch" class="form-control"></select>
+                </div>
+
+                <button class="btn btn-success btn-block" onclick="createCompanyUser()">+ Crear Usuario Activo</button>
+              </div>
+            </div>
+
+            <div class="grid-equal">
+              <div class="card">
+                <h4 style="margin-bottom:12px;">Perfiles Operativos Configurados</h4>
+                <div id="roles-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+              </div>
+
+              <div class="card">
+                <h4 style="margin-bottom:12px;">Usuarios de la Empresa Actual</h4>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Usuario</th>
+                        <th>Perfil</th>
+                        <th>PIN</th>
+                        <th>Acción</th>
+                      </tr>
+                    </thead>
+                    <tbody id="users-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR EMPRESA Y CAMBIAR RUBRO (EXCLUSIVO PERFIL MAESTRO) -->
+  <div id="edit-company-modal" class="modal-backdrop">
+    <div class="modal">
+      <h4 style="margin-bottom:4px; color:#5b21b6;">👑 Editar Empresa y Adaptar Rubro</h4>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:14px;">Modifica los datos fiscales o cambia la plantilla de productos según el rubro del negocio.</p>
+      <div class="form-group">
+        <label>Nombre Comercial / Razón Social</label>
+        <input type="text" id="ec-name" class="form-control" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label>RUC</label>
+          <input type="text" id="ec-ruc" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>Rubro Asignado</label>
+          <select id="ec-rubro" class="form-control">
+            <option value="ferreteria">🔧 Ferretería y Construcción</option>
+            <option value="minimarket">🛒 Minimarket / Bodega</option>
+            <option value="restaurante">🍔 Pollería / Restaurante</option>
+            <option value="farmacia">💊 Farmacia / Botica</option>
+            <option value="taller">🚗 Taller / Repuestos</option>
+            <option value="ropa">👕 Tienda de Ropa / Calzado</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Dirección Fiscal</label>
+        <input type="text" id="ec-addr" class="form-control" />
+      </div>
+      <div class="form-group">
+        <label>Agregar Nueva Sucursal (Opcional)</label>
+        <input type="text" id="ec-new-branch" class="form-control" placeholder="Ej. Sucursal Cerro Colorado" />
+      </div>
+      <div class="form-group" style="background:#f5f3ff; padding:10px; border-radius:8px; border:1px solid #ddd6fe;">
+        <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer; color:#5b21b6;">
+          <input type="checkbox" id="ec-replace-catalog" style="width:16px; height:16px;" />
+          Reemplazar catálogo de productos con la plantilla del rubro elegido
+        </label>
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:14px;">
+        <button class="btn btn-outline" onclick="closeModal('edit-company-modal')">Cancelar</button>
+        <button class="btn btn-master" onclick="saveEditedCompany()">Guardar Cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR PERMISOS DE PERFIL -->
+  <div id="edit-role-modal" class="modal-backdrop">
+    <div class="modal">
+      <h4 style="margin-bottom:6px;">Editar Permisos del Perfil</h4>
+      <p id="edit-role-title" style="font-size:13px; color:var(--primary); font-weight:700; margin-bottom:14px;"></p>
+      <div class="perm-grid" id="edit-role-perms">
+        <label class="perm-item"><input type="checkbox" value="dashboard" /> 📊 Panel Gerencial</label>
+        <label class="perm-item"><input type="checkbox" value="pos" /> 🖥️ Punto de Venta (POS)</label>
+        <label class="perm-item"><input type="checkbox" value="inventory" /> 📦 Inventario y Kardex</label>
+        <label class="perm-item"><input type="checkbox" value="cash" /> 💵 Control de Caja</label>
+        <label class="perm-item"><input type="checkbox" value="sales" /> 🧾 Comprobantes SUNAT</label>
+        <label class="perm-item"><input type="checkbox" value="users" /> 🔐 Perfiles y Usuarios</label>
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
+        <button class="btn btn-outline" onclick="closeModal('edit-role-modal')">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveEditedRole()">Guardar Cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TICKET DE VENTA -->
+  <div id="ticket-modal" class="modal-backdrop">
+    <div class="modal" style="max-width:390px;">
+      <div id="printable-ticket" class="ticket"></div>
+      <div style="display:flex; gap:10px; margin-top:14px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="window.print()">🖨️ Imprimir Ticket 80mm</button>
+        <button class="btn btn-outline" onclick="closeModal('ticket-modal')">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL NUEVO PRODUCTO -->
+  <div id="product-modal" class="modal-backdrop">
+    <div class="modal">
+      <h4 style="margin-bottom:14px;">Agregar Nuevo Producto</h4>
+      <div class="form-group">
+        <label>SKU / Código de Barras</label>
+        <input type="text" id="np-sku" class="form-control" placeholder="Ej. PRD-099" />
+      </div>
+      <div class="form-group">
+        <label>Nombre del Producto</label>
+        <input type="text" id="np-name" class="form-control" placeholder="Ej. Producto Nuevo" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label>Categoría</label>
+          <input type="text" id="np-cat" class="form-control" placeholder="Ej. General" />
+        </div>
+        <div class="form-group">
+          <label>Stock Inicial</label>
+          <input type="number" id="np-stock" class="form-control" value="20" />
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label>Costo Compra (S/)</label>
+          <input type="number" step="0.01" id="np-cost" class="form-control" value="10.00" />
+        </div>
+        <div class="form-group">
+          <label>Precio Venta inc. IGV (S/)</label>
+          <input type="number" step="0.01" id="np-price" class="form-control" value="15.00" />
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:10px;">
+        <button class="btn btn-outline" onclick="closeModal('product-modal')">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveNewProduct()">Guardar Producto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL MOVIMIENTO DE CAJA -->
+  <div id="cash-modal" class="modal-backdrop">
+    <div class="modal">
+      <h4 style="margin-bottom:14px;">Registrar Movimiento de Caja</h4>
+      <div class="form-group">
+        <label>Tipo de Movimiento</label>
+        <select id="cm-type" class="form-control">
+          <option value="EGRESO">Salida / Gasto de Caja</option>
+          <option value="INGRESO">Ingreso Extra a Caja</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Concepto / Descripción</label>
+        <input type="text" id="cm-desc" class="form-control" placeholder="Ej. Compra de rollos térmicos" />
+      </div>
+      <div class="form-group">
+        <label>Monto (S/)</label>
+        <input type="number" step="0.01" id="cm-amount" class="form-control" placeholder="0.00" />
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button class="btn btn-outline" onclick="closeModal('cash-modal')">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveCashMove()">Registrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BARRA FLOTANTE DE TICKET PARA CELULAR -->
+  <div id="mobile-cart-bar">
+    <div>
+      <div style="font-size:11px; color:#94a3b8;" id="mcb-count">0 productos en ticket</div>
+      <strong style="font-size:16px; color:#38bdf8;" id="mcb-total">S/ 0.00</strong>
+    </div>
+    <button class="btn btn-success btn-sm" onclick="scrollToMobileCart()">Ver Ticket / Cobrar ↓</button>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'mistipos_erp_demo_v4';
+
+    const RUBRO_NAMES = {
+      ferreteria: '🔧 Ferretería y Construcción',
+      minimarket: '🛒 Minimarket / Bodega',
+      restaurante: '🍔 Pollería / Restaurante',
+      farmacia: '💊 Farmacia / Botica',
+      taller: '🚗 Taller / Repuestos',
+      ropa: '👕 Tienda de Ropa / Calzado'
+    };
+
+    const MODULE_LABELS = {
+      dashboard: 'Panel Gerencial',
+      pos: 'Punto de Venta',
+      inventory: 'Inventario',
+      cash: 'Control de Caja',
+      sales: 'Comprobantes',
+      users: 'Perfiles/Usuarios'
+    };
+
+    const TEMPLATES = {
+      ferreteria: [
+        { id: 'p1', sku: 'FER-001', name: 'Cemento Yura Tipo IP 42.5kg', cat: 'Construcción', cost: 24.50, price: 29.50, stock: 85, min: 20 },
+        { id: 'p2', sku: 'FER-002', name: 'Fierro Corrugado 1/2" x 9m', cat: 'Construcción', cost: 31.00, price: 37.00, stock: 60, min: 15 },
+        { id: 'p3', sku: 'FER-003', name: 'Pintura Látex Vencedor 1 Galón', cat: 'Acabados', cost: 38.00, price: 49.00, stock: 18, min: 10 },
+        { id: 'p4', sku: 'FER-004', name: 'Tubo PVC Agua 1/2" Pavco', cat: 'Gasfitería', cost: 9.50, price: 13.50, stock: 42, min: 12 },
+        { id: 'p5', sku: 'FER-005', name: 'Llave Stilson 14" Stanley', cat: 'Herramientas', cost: 42.00, price: 58.00, stock: 7, min: 8 },
+        { id: 'p6', sku: 'FER-006', name: 'Cable Indeco THW 2.5mm (Rollo)', cat: 'Eléctricos', cost: 115.00, price: 142.00, stock: 11, min: 5 }
+      ],
+      minimarket: [
+        { id: 'm1', sku: 'MIN-101', name: 'Leche Evaporada Gloria Azul 400g', cat: 'Lácteos', cost: 3.40, price: 4.20, stock: 120, min: 24 },
+        { id: 'm2', sku: 'MIN-102', name: 'Arroz Costeño Extra 5kg', cat: 'Abarrotes', cost: 18.50, price: 22.50, stock: 34, min: 10 },
+        { id: 'm3', sku: 'MIN-103', name: 'Aceite Primor Premium 900ml', cat: 'Abarrotes', cost: 7.80, price: 9.80, stock: 45, min: 12 },
+        { id: 'm4', sku: 'MIN-104', name: 'Gaseosa Kola Escocesa 1.5L', cat: 'Bebidas', cost: 4.80, price: 6.50, stock: 64, min: 18 },
+        { id: 'm5', sku: 'MIN-105', name: 'Yogurt Gloria Fresa 1L', cat: 'Lácteos', cost: 5.50, price: 7.20, stock: 9, min: 10 },
+        { id: 'm6', sku: 'MIN-106', name: 'Detergente Bolívar 2.6kg', cat: 'Limpieza', cost: 21.00, price: 26.50, stock: 22, min: 8 }
+      ],
+      restaurante: [
+        { id: 'r1', sku: 'RES-01', name: '1/4 Pollo a la Brasa + Papas', cat: 'Brasas', cost: 9.50, price: 21.00, stock: 60, min: 10 },
+        { id: 'r2', sku: 'RES-02', name: '1 Pollo Entero + Papas + Ensalada', cat: 'Brasas', cost: 32.00, price: 68.00, stock: 25, min: 5 },
+        { id: 'r3', sku: 'RES-03', name: 'Chicharrón de Pollo Familiar', cat: 'Piqueos', cost: 18.00, price: 39.00, stock: 30, min: 6 },
+        { id: 'r4', sku: 'RES-04', name: 'Jarra Chicha Morada 1.5L', cat: 'Bebidas', cost: 4.50, price: 15.00, stock: 40, min: 8 },
+        { id: 'r5', sku: 'RES-05', name: 'Inca Kola 1.5L Helada', cat: 'Bebidas', cost: 5.20, price: 11.00, stock: 35, min: 10 }
+      ],
+      farmacia: [
+        { id: 'f1', sku: 'FAR-01', name: 'Paracetamol 500mg (Blíster x 10)', cat: 'Analgésicos', cost: 1.20, price: 3.50, stock: 150, min: 30 },
+        { id: 'f2', sku: 'FAR-02', name: 'Ibuprofeno 400mg (Caja x 20)', cat: 'Antiinflamatorios', cost: 4.50, price: 9.00, stock: 80, min: 15 },
+        { id: 'f3', sku: 'FAR-03', name: 'Amoxicilina 500mg (Blíster x 10)', cat: 'Antibióticos', cost: 3.80, price: 8.50, stock: 65, min: 15 },
+        { id: 'f4', sku: 'FAR-04', name: 'Alcohol Medicinal 70° 1L', cat: 'Cuidado', cost: 6.50, price: 11.50, stock: 40, min: 10 },
+        { id: 'f5', sku: 'FAR-05', name: 'Bloqueador Solar FPS 50+ 100ml', cat: 'Dermatología', cost: 34.00, price: 54.00, stock: 12, min: 5 }
+      ],
+      taller: [
+        { id: 't1', sku: 'TAL-01', name: 'Aceite Sintético Castrol 5W-30 4L', cat: 'Lubricantes', cost: 92.00, price: 128.00, stock: 24, min: 6 },
+        { id: 't2', sku: 'TAL-02', name: 'Filtro de Aceite Toyota Hilux/Yaris', cat: 'Filtros', cost: 16.00, price: 28.00, stock: 35, min: 10 },
+        { id: 't3', sku: 'TAL-03', name: 'Pastillas de Freno Delanteras', cat: 'Frenos', cost: 58.00, price: 95.00, stock: 14, min: 4 },
+        { id: 't4', sku: 'TAL-04', name: 'Servicio Cambio de Aceite + Revisión', cat: 'Servicios', cost: 5.00, price: 35.00, stock: 999, min: 1 },
+        { id: 't5', sku: 'TAL-05', name: 'Batería Etna 13 Placas 12V', cat: 'Eléctrico', cost: 215.00, price: 285.00, stock: 8, min: 3 }
+      ],
+      ropa: [
+        { id: 'c1', sku: 'ROP-01', name: 'Polo Algodón Pima Básico M/L', cat: 'Polos', cost: 22.00, price: 45.00, stock: 50, min: 10 },
+        { id: 'c2', sku: 'ROP-02', name: 'Jean Clásico Stretch Azul T-32', cat: 'Pantalones', cost: 48.00, price: 89.00, stock: 28, min: 8 },
+        { id: 'c3', sku: 'ROP-03', name: 'Casaca Cortaviento Impermeable', cat: 'Abrigos', cost: 65.00, price: 125.00, stock: 15, min: 5 },
+        { id: 'c4', sku: 'ROP-04', name: 'Zapatillas Urbanas Blancas T-41', cat: 'Calzado', cost: 72.00, price: 139.00, stock: 12, min: 4 }
+      ]
+    };
+
+    function getDefaultState() {
+      return {
+        masterUser: {
+          id: 'master-01',
+          name: 'Consultor Maestro (Tú)',
+          roleName: 'Super Admin Multiempresa',
+          pin: '9999'
+        },
+        roles: [
+          { id: 'role-admin', name: 'Administrador de Empresa', system: true, permissions: ['dashboard', 'pos', 'inventory', 'cash', 'sales', 'users'] },
+          { id: 'role-cajero', name: 'Cajero de Mostrador', system: false, permissions: ['pos', 'cash', 'sales'] },
+          { id: 'role-almacen', name: 'Encargado de Almacén', system: false, permissions: ['inventory'] }
+        ],
+        companies: [
+          {
+            id: 'ferreteria',
+            rubro: 'ferreteria',
+            name: 'Ferretería y Mat. Volcán S.A.C.',
+            ruc: '20604589123',
+            address: 'Av. Ejército 710, Cayma - Arequipa',
+            branches: ['Tienda Principal - Av. Ejército', 'Almacén - Parque Industrial'],
+            users: [
+              { id: 'u1', name: 'Jorge Salazar (Dueño)', roleId: 'role-admin', pin: '1234', branch: 'Tienda Principal - Av. Ejército' },
+              { id: 'u2', name: 'Rosa Condori (Caja 1)', roleId: 'role-cajero', pin: '1111', branch: 'Tienda Principal - Av. Ejército' },
+              { id: 'u3', name: 'Luis Huamán (Almacén)', roleId: 'role-almacen', pin: '2222', branch: 'Almacén - Parque Industrial' }
+            ],
+            products: JSON.parse(JSON.stringify(TEMPLATES.ferreteria)),
+            cashOpen: true,
+            openingBalance: 250.00,
+            cashMovements: [
+              { id: 'cm1', time: '08:05', desc: 'Apertura de Caja Turno Mañana', type: 'APERTURA', method: 'Efectivo', amount: 250.00 },
+              { id: 'cm2', time: '09:30', desc: 'Venta B001-000142', type: 'VENTA', method: 'Efectivo', amount: 118.00 }
+            ],
+            sales: [
+              { id: 'B001-000142', type: 'BOLETA', client: 'Carlos Mamani', doc: '44589210', method: 'Efectivo', subtotal: 100.00, igv: 18.00, total: 118.00, time: '09:30', items: [{ name: 'Cemento Yura Tipo IP 42.5kg', qty: 4, price: 29.50 }] }
+            ]
+          },
+          {
+            id: 'minimarket',
+            rubro: 'minimarket',
+            name: 'Minimarket Yanahuara Express E.I.R.L.',
+            ruc: '20608831245',
+            address: 'Calle Misti 214, Yanahuara - Arequipa',
+            branches: ['Local Yanahuara Plaza', 'Sucursal Umacollo'],
+            users: [
+              { id: 'um1', name: 'Patricia Vargas (Gerente)', roleId: 'role-admin', pin: '1234', branch: 'Local Yanahuara Plaza' },
+              { id: 'um2', name: 'Diego Apaza (Cajero)', roleId: 'role-cajero', pin: '1111', branch: 'Local Yanahuara Plaza' }
+            ],
+            products: JSON.parse(JSON.stringify(TEMPLATES.minimarket)),
+            cashOpen: true,
+            openingBalance: 150.00,
+            cashMovements: [
+              { id: 'cm1', time: '07:30', desc: 'Apertura de Caja', type: 'APERTURA', method: 'Efectivo', amount: 150.00 }
+            ],
+            sales: []
+          },
+          {
+            id: 'restaurante',
+            rubro: 'restaurante',
+            name: 'Brasas del Misti S.A.C.',
+            ruc: '20607741908',
+            address: 'Av. Dolores 145, J.L. Bustamante y Rivero',
+            branches: ['Salón Av. Dolores', 'Módulo Delivery'],
+            users: [
+              { id: 'ur1', name: 'Fernando Chávez (Admin)', roleId: 'role-admin', pin: '1234', branch: 'Salón Av. Dolores' },
+              { id: 'ur2', name: 'Valeria Ticona (Caja)', roleId: 'role-cajero', pin: '1111', branch: 'Salón Av. Dolores' }
+            ],
+            products: JSON.parse(JSON.stringify(TEMPLATES.restaurante)),
+            cashOpen: true,
+            openingBalance: 200.00,
+            cashMovements: [
+              { id: 'cm1', time: '11:30', desc: 'Apertura Turno Almuerzo', type: 'APERTURA', method: 'Efectivo', amount: 200.00 }
+            ],
+            sales: []
+          }
+        ]
+      };
+    }
+
+    function loadSafeState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : getDefaultState();
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    let state = loadSafeState();
+    let currentCompanyId = 'ferreteria';
+    let currentBranch = '';
+    let currentUser = null;
+    let isMasterSession = false;
+    let editingCompanyId = null;
+    let editingRoleId = null;
+    let selectedCategory = 'Todos';
+    let cart = [];
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function getCompany() {
+      return state.companies.find(c => c.id === currentCompanyId) || state.companies[0];
+    }
+
+    function getRoleById(roleId) {
+      return state.roles.find(r => r.id === roleId) || state.roles[0];
+    }
+
+    /* LOGIN FLOW */
+    function initLogin() {
+      const sel = document.getElementById('login-company');
+      sel.innerHTML = state.companies.map(c => `<option value="${c.id}">${c.name} (${c.ruc})</option>`).join('');
+      syncLoginSelectors();
+    }
+
+    function syncLoginSelectors() {
+      const cid = document.getElementById('login-company').value;
+      const comp = state.companies.find(c => c.id === cid) || state.companies[0];
+
+      const bsel = document.getElementById('login-branch');
+      bsel.innerHTML = comp.branches.map(b => `<option value="${b}">${b}</option>`).join('');
+
+      const usel = document.getElementById('login-user');
+      usel.innerHTML = comp.users.map(u => {
+        const role = getRoleById(u.roleId);
+        return `<option value="${u.id}">${u.name} — [${role.name}]</option>`;
+      }).join('');
+      syncPinHint();
+    }
+
+    function syncPinHint() {
+      const cid = document.getElementById('login-company').value;
+      const uid = document.getElementById('login-user').value;
+      const comp = state.companies.find(c => c.id === cid);
+      const user = comp.users.find(u => u.id === uid);
+      if (user) {
+        document.getElementById('login-pin').value = user.pin;
+        document.getElementById('pin-hint').textContent = `PIN demo autocompletado: ${user.pin}`;
+      }
+    }
+
+    function loginAsMaster() {
+      const comp = getCompany();
+      isMasterSession = true;
+      currentUser = {
+        id: state.masterUser.id,
+        name: state.masterUser.name,
+        roleId: 'master'
+      };
+      currentBranch = comp.branches[0];
+      cart = [];
+      selectedCategory = 'Todos';
+
+      document.getElementById('login-view').style.display = 'none';
+      document.getElementById('app-view').style.display = 'block';
+      applyRolePermissions();
+    }
+
+    function quickDemo(companyId) {
+      document.getElementById('login-company').value = companyId;
+      syncLoginSelectors();
+      enterSystem(true);
+    }
+
+    function enterSystem(bypassPin = false) {
+      currentCompanyId = document.getElementById('login-company').value;
+      const comp = getCompany();
+      const uid = document.getElementById('login-user').value;
+      const user = comp.users.find(u => u.id === uid) || comp.users[0];
+      const enteredPin = document.getElementById('login-pin').value.trim();
+
+      if (!bypassPin && enteredPin !== user.pin) {
+        alert('PIN incorrecto. Verifica los 4 dígitos del usuario seleccionado.');
+        return;
+      }
+
+      isMasterSession = false;
+      currentUser = user;
+      currentBranch = document.getElementById('login-branch').value;
+      cart = [];
+      selectedCategory = 'Todos';
+
+      document.getElementById('login-view').style.display = 'none';
+      document.getElementById('app-view').style.display = 'block';
+      applyRolePermissions();
+    }
+
+    function applyRolePermissions() {
+      const masterBadge = document.getElementById('master-mode-badge');
+      let allowed = [];
+
+      if (isMasterSession) {
+        allowed = ['companies', 'dashboard', 'pos', 'inventory', 'cash', 'sales', 'users'];
+        masterBadge.style.display = 'inline-flex';
+      } else {
+        const role = getRoleById(currentUser.roleId);
+        // Asegurar que NINGÚN perfil de empresa tenga acceso a 'companies'
+        allowed = role.permissions.filter(p => p !== 'companies');
+        masterBadge.style.display = 'none';
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const tab = btn.getAttribute('data-tab');
+        btn.style.display = allowed.includes(tab) ? 'flex' : 'none';
+      });
+
+      document.getElementById('topbar-new-sale-btn').style.display = allowed.includes('pos') ? 'inline-flex' : 'none';
+
+      const firstTab = isMasterSession ? 'companies' : (allowed[0] || 'dashboard');
+      const firstBtn = document.querySelector(`.nav-btn[data-tab="${firstTab}"]`);
+      switchTab(firstTab, firstBtn);
+    }
+
+    function logout() {
+      isMasterSession = false;
+      document.getElementById('app-view').style.display = 'none';
+      document.getElementById('login-view').style.display = 'flex';
+      initLogin();
+    }
+
+    function resetDemoData() {
+      if (!confirm('¿Restaurar todos los datos, empresas y perfiles iniciales?')) return;
+      state = getDefaultState();
+      saveState();
+      if (!isMasterSession) {
+        currentUser = getCompany().users[0];
+      }
+      cart = [];
+      applyRolePermissions();
+    }
+
+    function switchTab(tabId, btn) {
+      if (tabId === 'companies' && !isMasterSession) {
+        alert('Acceso denegado: Solo el Perfil Maestro puede agregar o modificar empresas.');
+        return;
+      }
+
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      if (btn) btn.classList.add('active');
+
+      const titles = {
+        companies: ['Empresas y Rubros (Control Maestro)', 'Crea negocios clientes y adapta el catálogo según su rubro'],
+        dashboard: ['Panel Gerencial', 'Indicadores clave de ventas, caja e inventario en vivo'],
+        pos: ['Punto de Venta (POS)', 'Facturación rápida con cálculo automático de IGV (18%)'],
+        inventory: ['Inventario y Kardex', 'Control de existencias, valorización y alertas de reposición'],
+        cash: ['Control y Arqueo de Caja', 'Ingresos, egresos y cuadre físico de efectivo por turno'],
+        sales: ['Comprobantes Electrónicos', 'Historial de Boletas, Facturas y Notas de Venta'],
+        users: ['Perfiles y Usuarios de Empresa', 'Crea roles operativos y asigna usuarios con PIN']
+      };
+      document.getElementById('page-title').textContent = titles[tabId][0];
+      document.getElementById('page-subtitle').textContent = titles[tabId][1];
+      refreshAll();
+    }
+
+    function money(n) {
+      return 'S/ ' + Number(n || 0).toFixed(2);
+    }
+
+    function refreshAll() {
+      const comp = getCompany();
+      const roleName = isMasterSession ? '👑 Perfil Maestro' : getRoleById(currentUser.roleId).name;
+
+      document.getElementById('sb-company').textContent = comp.name;
+      document.getElementById('sb-branch').textContent = '📍 ' + currentBranch;
+      document.getElementById('sb-user').textContent = currentUser.name;
+      document.getElementById('sb-role').textContent = roleName;
+      document.getElementById('ruc-badge').textContent = 'RUC: ' + comp.ruc;
+
+      const statusBadge = document.getElementById('cash-status-badge');
+      if (comp.cashOpen) {
+        statusBadge.className = 'badge badge-green';
+        statusBadge.textContent = '● CAJA ABIERTA';
+      } else {
+        statusBadge.className = 'badge badge-red';
+        statusBadge.textContent = '● CAJA CERRADA';
+      }
+
+      if (isMasterSession) renderCompanies();
+      renderDashboard();
+      renderPOSCategories();
+      renderPOSProducts();
+      renderCart();
+      renderInventory();
+      renderCash();
+      renderSales();
+      renderUsersAndRoles();
+    }
+
+    /* GESTIÓN MAESTRA DE EMPRESAS Y RUBROS */
+    function renderCompanies() {
+      document.getElementById('companies-list').innerHTML = state.companies.map(c => {
+        const isCurrent = c.id === currentCompanyId;
+        const rubroLabel = RUBRO_NAMES[c.rubro] || '🏢 Comercio General';
+        return `
+          <div style="border:1.5px solid ${isCurrent ? 'var(--master)' : 'var(--border)'}; border-radius:12px; padding:14px; background:${isCurrent ? '#faf5ff' : '#fff'};">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+              <div>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <strong style="font-size:15px;">${c.name}</strong>
+                  ${isCurrent ? '<span class="badge badge-purple">ACTIVA EN PANTALLA</span>' : ''}
+                </div>
+                <div style="margin-top:4px;"><span class="badge badge-blue">${rubroLabel}</span></div>
+                <div style="font-size:12px; color:var(--muted); margin-top:6px;">RUC: ${c.ruc} • ${c.address}</div>
+                <div style="font-size:11.5px; color:#334155; margin-top:4px;">
+                  Sucursales: ${c.branches.join(' | ')} • ${c.products.length} productos • ${c.users.length} usuarios
+                </div>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-outline btn-sm" onclick="openEditCompanyModal('${c.id}')">✏️ Editar / Rubro</button>
+                ${!isCurrent
+                  ? `<button class="btn btn-master btn-sm" onclick="switchCompanyLive('${c.id}')">Operar Aquí →</button>`
+                  : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openEditCompanyModal(cid) {
+      if (!isMasterSession) return;
+      editingCompanyId = cid;
+      const comp = state.companies.find(c => c.id === cid);
+      if (!comp) return;
+      document.getElementById('ec-name').value = comp.name;
+      document.getElementById('ec-ruc').value = comp.ruc;
+      document.getElementById('ec-rubro').value = comp.rubro || 'ferreteria';
+      document.getElementById('ec-addr').value = comp.address;
+      document.getElementById('ec-new-branch').value = '';
+      document.getElementById('ec-replace-catalog').checked = false;
+      document.getElementById('edit-company-modal').classList.add('open');
+    }
+
+    function saveEditedCompany() {
+      if (!isMasterSession) return;
+      const comp = state.companies.find(c => c.id === editingCompanyId);
+      if (!comp) return;
+
+      const name = document.getElementById('ec-name').value.trim();
+      const ruc = document.getElementById('ec-ruc').value.trim();
+      const rubro = document.getElementById('ec-rubro').value;
+      const addr = document.getElementById('ec-addr').value.trim();
+      const newBranch = document.getElementById('ec-new-branch').value.trim();
+      const replaceCatalog = document.getElementById('ec-replace-catalog').checked;
+
+      if (!name) { alert('El nombre de la empresa es obligatorio.'); return; }
+
+      comp.name = name;
+      comp.ruc = ruc || comp.ruc;
+      comp.rubro = rubro;
+      comp.address = addr || comp.address;
+
+      if (newBranch && !comp.branches.includes(newBranch)) {
+        comp.branches.push(newBranch);
+      }
+
+      if (replaceCatalog && TEMPLATES[rubro]) {
+        comp.products = JSON.parse(JSON.stringify(TEMPLATES[rubro]));
+        selectedCategory = 'Todos';
+      }
+
+      saveState();
+      closeModal('edit-company-modal');
+      refreshAll();
+      alert(`Empresa "${comp.name}" actualizada correctamente.`);
+    }
+
+    function switchCompanyLive(cid) {
+      currentCompanyId = cid;
+      const comp = getCompany();
+      currentBranch = comp.branches[0];
+      cart = [];
+      selectedCategory = 'Todos';
+      refreshAll();
+    }
+
+    function createCompany() {
+      if (!isMasterSession) {
+        alert('Solo el Perfil Maestro puede crear empresas.');
+        return;
+      }
+      const name = document.getElementById('new-comp-name').value.trim();
+      const ruc = document.getElementById('new-comp-ruc').value.trim() || '20609998881';
+      const address = document.getElementById('new-comp-addr').value.trim() || 'Centro Histórico, Arequipa';
+      const rubro = document.getElementById('new-comp-template').value;
+      const branch = document.getElementById('new-comp-branch').value.trim() || 'Sede Principal - Arequipa';
+
+      if (!name) { alert('Ingresa el nombre comercial de la empresa.'); return; }
+      const newId = 'comp-' + Date.now();
+      state.companies.push({
+        id: newId,
+        rubro,
+        name,
+        ruc,
+        address,
+        branches: [branch],
+        users: [
+          { id: 'u-adm-' + Date.now(), name: 'Administrador General', roleId: 'role-admin', pin: '1234', branch },
+          { id: 'u-caj-' + Date.now(), name: 'Cajero Turno 1', roleId: 'role-cajero', pin: '1111', branch }
+        ],
+        products: JSON.parse(JSON.stringify(TEMPLATES[rubro] || TEMPLATES.minimarket)),
+        cashOpen: true,
+        openingBalance: 200.00,
+        cashMovements: [
+          { id: 'cm-' + Date.now(), time: '08:00', desc: 'Apertura de Caja', type: 'APERTURA', method: 'Efectivo', amount: 200.00 }
+        ],
+        sales: []
+      });
+      saveState();
+      document.getElementById('new-comp-name').value = '';
+      document.getElementById('new-comp-ruc').value = '';
+      document.getElementById('new-comp-addr').value = '';
+      switchCompanyLive(newId);
+      alert(`¡Empresa "${name}" creada con el rubro ${RUBRO_NAMES[rubro]}!`);
+    }
+
+    /* PERFILES Y USUARIOS OPERATIVOS */
+    function renderUsersAndRoles() {
+      const comp = getCompany();
+
+      document.getElementById('new-user-role').innerHTML = state.roles.map(r =>
+        `<option value="${r.id}">${r.name}</option>`
+      ).join('');
+      document.getElementById('new-user-branch').innerHTML = comp.branches.map(b =>
+        `<option value="${b}">${b}</option>`
+      ).join('');
+
+      document.getElementById('roles-list').innerHTML = state.roles.map(r => {
+        const badges = r.permissions.map(p => `<span class="badge badge-blue" style="margin:2px;">${MODULE_LABELS[p] || p}</span>`).join('');
+        return `
+          <div style="border:1.5px solid var(--border); border-radius:10px; padding:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <div>
+                <strong>${r.name}</strong>
+                ${r.system ? '<span class="badge badge-slate" style="margin-left:6px;">Base</span>' : ''}
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-outline btn-sm" onclick="openEditRoleModal('${r.id}')">✏️ Permisos</button>
+                ${!r.system ? `<button class="btn btn-danger btn-sm" onclick="deleteRoleProfile('${r.id}')">🗑️</button>` : ''}
+              </div>
+            </div>
+            <div>${badges || '<span style="font-size:12px; color:var(--muted);">Sin módulos asignados</span>'}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('users-tbody').innerHTML = comp.users.map(u => {
+        const r = getRoleById(u.roleId);
+        const isCurrent = u.id === currentUser.id;
+        return `
+          <tr>
+            <td>
+              <strong>${u.name}</strong> ${isCurrent ? '<span class="badge badge-green">Tú</span>' : ''}
+              <div style="font-size:11px; color:var(--muted);">${u.branch}</div>
+            </td>
+            <td><span class="badge badge-blue">${r.name}</span></td>
+            <td><code>${u.pin}</code></td>
+            <td>
+              <button class="btn btn-outline btn-sm" onclick="impersonateUser('${u.id}')">Probar Vista</button>
+              ${!isCurrent ? `<button class="btn btn-danger btn-sm" onclick="deleteCompanyUser('${u.id}')">✕</button>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function createRoleProfile() {
+      const name = document.getElementById('new-role-name').value.trim();
+      if (!name) { alert('Escribe un nombre para el nuevo perfil.'); return; }
+
+      const checked = [...document.querySelectorAll('#new-role-perms input:checked')].map(cb => cb.value);
+      if (checked.length === 0) { alert('Selecciona al menos un módulo permitido.'); return; }
+
+      state.roles.push({
+        id: 'role-' + Date.now(),
+        name,
+        system: false,
+        permissions: checked
+      });
+      saveState();
+      document.getElementById('new-role-name').value = '';
+      refreshAll();
+    }
+
+    function openEditRoleModal(roleId) {
+      editingRoleId = roleId;
+      const role = getRoleById(roleId);
+      document.getElementById('edit-role-title').textContent = 'Perfil: ' + role.name;
+      document.querySelectorAll('#edit-role-perms input').forEach(cb => {
+        cb.checked = role.permissions.includes(cb.value);
+      });
+      document.getElementById('edit-role-modal').classList.add('open');
+    }
+
+    function saveEditedRole() {
+      const role = getRoleById(editingRoleId);
+      const checked = [...document.querySelectorAll('#edit-role-perms input:checked')].map(cb => cb.value);
+      if (checked.length === 0) { alert('Debes dejar al menos un módulo activo.'); return; }
+      role.permissions = checked;
+      saveState();
+      closeModal('edit-role-modal');
+      if (!isMasterSession && currentUser.roleId === role.id) {
+        applyRolePermissions();
+      } else {
+        refreshAll();
+      }
+    }
+
+    function deleteRoleProfile(roleId) {
+      const comp = getCompany();
+      if (comp.users.some(u => u.roleId === roleId)) {
+        alert('Hay usuarios asignados a este perfil. Cámbialos antes de eliminar.');
+        return;
+      }
+      state.roles = state.roles.filter(r => r.id !== roleId);
+      saveState();
+      refreshAll();
+    }
+
+    function createCompanyUser() {
+      const comp = getCompany();
+      const name = document.getElementById('new-user-name').value.trim();
+      const roleId = document.getElementById('new-user-role').value;
+      const pin = document.getElementById('new-user-pin').value.trim() || '1234';
+      const branch = document.getElementById('new-user-branch').value;
+
+      if (!name) { alert('Ingresa el nombre del usuario.'); return; }
+      if (!/^\d{4}$/.test(pin)) { alert('El PIN debe tener 4 dígitos.'); return; }
+
+      comp.users.push({ id: 'u-' + Date.now(), name, roleId, pin, branch });
+      saveState();
+      document.getElementById('new-user-name').value = '';
+      document.getElementById('new-user-pin').value = '';
+      refreshAll();
+    }
+
+    function deleteCompanyUser(userId) {
+      const comp = getCompany();
+      comp.users = comp.users.filter(u => u.id !== userId);
+      saveState();
+      refreshAll();
+    }
+
+    function impersonateUser(userId) {
+      const comp = getCompany();
+      const target = comp.users.find(u => u.id === userId);
+      if (!target) return;
+      isMasterSession = false;
+      currentUser = target;
+      currentBranch = target.branch;
+      applyRolePermissions();
+    }
+
+    /* DASHBOARD */
+    function renderDashboard() {
+      const comp = getCompany();
+      const totalSales = comp.sales.reduce((s, x) => s + x.total, 0);
+      const cashBalance = getExpectedCash(comp);
+      const invVal = comp.products.reduce((s, p) => s + (p.cost * p.stock), 0);
+      const lowProducts = comp.products.filter(p => p.stock <= p.min);
+
+      document.getElementById('kpi-sales').textContent = money(totalSales);
+      document.getElementById('kpi-tickets').textContent = `${comp.sales.length} comprobantes emitidos`;
+      document.getElementById('kpi-cash').textContent = money(cashBalance);
+      document.getElementById('kpi-inv-val').textContent = money(invVal);
+      document.getElementById('kpi-sku-count').textContent = `${comp.products.length} productos activos`;
+      document.getElementById('kpi-low-stock').textContent = lowProducts.length;
+
+      const recentBody = document.getElementById('dash-recent-sales');
+      recentBody.innerHTML = [...comp.sales].reverse().slice(0, 6).map(s => `
+        <tr>
+          <td><strong>${s.id}</strong></td>
+          <td>${s.client}</td>
+          <td><span class="badge badge-blue">${s.method}</span></td>
+          <td><strong>${money(s.total)}</strong></td>
+          <td>${s.time}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="5" style="text-align:center; color:var(--muted);">Aún no hay ventas hoy</td></tr>';
+
+      const methods = ['Efectivo', 'Yape / Plin', 'Tarjeta POS', 'Transferencia'];
+      document.getElementById('payment-bars').innerHTML = methods.map(m => {
+        const sum = comp.sales.filter(s => s.method === m).reduce((a, b) => a + b.total, 0);
+        const pct = totalSales > 0 ? Math.round((sum / totalSales) * 100) : 0;
+        return `
+          <div class="bar-item">
+            <label><span>${m}</span><span>${money(sum)} (${pct}%)</span></label>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join('');
+
+      const lowList = document.getElementById('dash-low-list');
+      if (lowProducts.length === 0) {
+        lowList.innerHTML = `<span class="badge badge-green">Todo el stock está en niveles óptimos</span>`;
+      } else {
+        lowList.innerHTML = lowProducts.map(p => `
+          <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #f1f5f9;">
+            <span>${p.name}</span>
+            <span class="badge badge-amber">Quedan ${p.stock} unid.</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    /* POS */
+    function renderPOSCategories() {
+      const comp = getCompany();
+      const cats = ['Todos', ...new Set(comp.products.map(p => p.cat))];
+      document.getElementById('pos-categories').innerHTML = cats.map(c => `
+        <button class="cat-pill ${selectedCategory === c ? 'active' : ''}" onclick="setCategory('${c}')">${c}</button>
+      `).join('');
+    }
+
+    function setCategory(cat) {
+      selectedCategory = cat;
+      renderPOSCategories();
+      renderPOSProducts();
+    }
+
+    function renderPOSProducts() {
+      const comp = getCompany();
+      const q = document.getElementById('pos-search').value.toLowerCase();
+      const list = comp.products.filter(p => {
+        const matchCat = selectedCategory === 'Todos' || p.cat === selectedCategory;
+        const matchText = p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+
+      document.getElementById('pos-products').innerHTML = list.map(p => `
+        <div class="prod-card ${p.stock <= 0 ? 'out' : ''}" onclick="addToCart('${p.id}')">
+          <div>
+            <div class="prod-sku">${p.sku} • ${p.cat}</div>
+            <div class="prod-name">${p.name}</div>
+          </div>
+          <div class="prod-bottom">
+            <span class="prod-price">${money(p.price)}</span>
+            <span class="prod-stock ${p.stock <= p.min ? 'low' : ''}">Stock: ${p.stock}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addToCart(prodId) {
+      const comp = getCompany();
+      const prod = comp.products.find(p => p.id === prodId);
+      if (!prod || prod.stock <= 0) return;
+
+      const existing = cart.find(i => i.id === prodId);
+      if (existing) {
+        if (existing.qty >= prod.stock) { alert('Stock máximo alcanzado.'); return; }
+        existing.qty++;
+      } else {
+        cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
+      }
+      renderCart();
+    }
+
+    function updateQty(prodId, delta) {
+      const comp = getCompany();
+      const prod = comp.products.find(p => p.id === prodId);
+      const item = cart.find(i => i.id === prodId);
+      if (!item) return;
+      const next = item.qty + delta;
+      if (next <= 0) {
+        cart = cart.filter(i => i.id !== prodId);
+      } else if (next <= prod.stock) {
+        item.qty = next;
+      }
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      renderCart();
+    }
+
+    function renderCart() {
+      const box = document.getElementById('pos-cart-items');
+      if (cart.length === 0) {
+        box.innerHTML = `<p style="text-align:center; color:var(--muted); padding:28px 0; font-size:13px;">Toca los productos para agregarlos al ticket.</p>`;
+      } else {
+        box.innerHTML = cart.map(item => `
+          <div class="cart-row">
+            <div style="flex:1;">
+              <div style="font-size:13px; font-weight:700;">${item.name}</div>
+              <div style="font-size:11.5px; color:var(--muted);">${money(item.price)} c/u</div>
+            </div>
+            <div class="qty-box">
+              <button class="qty-btn" onclick="updateQty('${item.id}', -1)">-</button>
+              <strong style="font-size:13px; min-width:18px; text-align:center;">${item.qty}</strong>
+              <button class="qty-btn" onclick="updateQty('${item.id}', 1)">+</button>
+            </div>
+            <div style="font-weight:700; font-size:13.5px; min-width:72px; text-align:right;">
+              ${money(item.price * item.qty)}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const total = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+      const base = total / 1.18;
+      const igv = total - base;
+
+      document.getElementById('pos-subtotal').textContent = money(base);
+      document.getElementById('pos-igv').textContent = money(igv);
+      document.getElementById('pos-total').textContent = money(total);
+
+      const mcb = document.getElementById('mobile-cart-bar');
+      const posActive = document.getElementById('tab-pos').classList.contains('active');
+      const totalItems = cart.reduce((s, i) => s + i.qty, 0);
+      if (mcb) {
+        document.getElementById('mcb-count').textContent = `${totalItems} producto${totalItems === 1 ? '' : 's'} en ticket`;
+        document.getElementById('mcb-total').textContent = money(total);
+        if (posActive && totalItems > 0) mcb.classList.add('visible');
+        else mcb.classList.remove('visible');
+      }
+      calcChange();
+    }
+
+    function scrollToMobileCart() {
+      const el = document.getElementById('pos-cart-section');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function toggleCashInput() {
+      const m = document.getElementById('pos-pay-method').value;
+      document.getElementById('cash-tender-box').style.display = m === 'Efectivo' ? 'block' : 'none';
+    }
+
+    function calcChange() {
+      const total = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+      const rec = parseFloat(document.getElementById('pos-received').value) || 0;
+      const change = Math.max(0, rec - total);
+      document.getElementById('pos-change').textContent = money(change);
+    }
+
+    function completeSale() {
+      const comp = getCompany();
+      if (!comp.cashOpen) { alert('La caja está cerrada. Ábrela antes de vender.'); return; }
+      if (cart.length === 0) { alert('Agrega al menos un producto al ticket.'); return; }
+
+      const docType = document.getElementById('pos-doc-type').value;
+      const method = document.getElementById('pos-pay-method').value;
+      const client = document.getElementById('pos-client-name').value.trim() || 'Público General';
+      const docNum = document.getElementById('pos-client-doc').value.trim() || (docType === 'FACTURA' ? '20601112223' : '00000000');
+
+      const total = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+      const subtotal = total / 1.18;
+      const igv = total - subtotal;
+
+      cart.forEach(item => {
+        const prod = comp.products.find(p => p.id === item.id);
+        if (prod) prod.stock = Math.max(0, prod.stock - item.qty);
+      });
+
+      const prefix = docType === 'FACTURA' ? 'F001-' : (docType === 'BOLETA' ? 'B001-' : 'NV01-');
+      const correlativo = String(comp.sales.length + 143).padStart(6, '0');
+      const serieNum = prefix + correlativo;
+      const now = new Date().toTimeString().slice(0, 5);
+
+      const saleRecord = {
+        id: serieNum, type: docType, client, doc: docNum, method, subtotal, igv, total,
+        time: now, cashier: currentUser.name, items: JSON.parse(JSON.stringify(cart))
+      };
+
+      comp.sales.push(saleRecord);
+      comp.cashMovements.push({
+        id: 'cm-' + Date.now(), time: now, desc: 'Venta ' + serieNum, type: 'VENTA', method, amount: total
+      });
+
+      saveState();
+      cart = [];
+      document.getElementById('pos-received').value = '';
+      refreshAll();
+      showTicketModal(saleRecord);
+    }
+
+    function showTicketModal(sale) {
+      const comp = getCompany();
+      const rows = sale.items.map(i => `
+        <div style="display:flex; justify-content:space-between;">
+          <span>${i.qty} x ${i.name.slice(0, 24)}</span>
+          <span>${(i.qty * i.price).toFixed(2)}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('printable-ticket').innerHTML = `
+        <div class="ticket-center">
+          <strong>${comp.name.toUpperCase()}</strong><br/>
+          RUC: ${comp.ruc}<br/>
+          ${comp.address}<br/>
+          Sucursal: ${currentBranch}
+          <div class="ticket-hr"></div>
+          <strong>${sale.type} ELECTRÓNICA</strong><br/>
+          <strong>${sale.id}</strong>
+        </div>
+        <div class="ticket-hr"></div>
+        <div>
+          Fecha: 14/12/2026 ${sale.time}<br/>
+          Cliente: ${sale.client}<br/>
+          DNI/RUC: ${sale.doc}<br/>
+          Pago: ${sale.method}<br/>
+          Cajero: ${sale.cashier || currentUser.name}
+        </div>
+        <div class="ticket-hr"></div>
+        ${rows}
+        <div class="ticket-hr"></div>
+        <div style="display:flex; justify-content:space-between;"><span>OP. GRAVADA:</span><span>S/ ${sale.subtotal.toFixed(2)}</span></div>
+        <div style="display:flex; justify-content:space-between;"><span>IGV (18%):</span><span>S/ ${sale.igv.toFixed(2)}</span></div>
+        <div style="display:flex; justify-content:space-between; font-weight:700; font-size:14px; margin-top:4px;">
+          <span>TOTAL A PAGAR:</span><span>S/ ${sale.total.toFixed(2)}</span>
+        </div>
+        <div class="ticket-hr"></div>
+        <div class="ticket-center" style="font-size:11px;">
+          Representación impresa de comprobante electrónico.<br/>
+          Autorizado mediante Resolución SUNAT.<br/>
+          ¡Gracias por su preferencia en Arequipa!
+        </div>
+      `;
+      document.getElementById('ticket-modal').classList.add('open');
+    }
+
+    /* INVENTORY */
+    function renderInventory() {
+      const comp = getCompany();
+      const q = document.getElementById('inv-search').value.toLowerCase();
+      const filtered = comp.products.filter(p => p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q));
+
+      document.getElementById('inv-tbody').innerHTML = filtered.map(p => `
+        <tr>
+          <td><strong>${p.sku}</strong></td>
+          <td>${p.name}</td>
+          <td>${p.cat}</td>
+          <td>${money(p.cost)}</td>
+          <td><strong>${money(p.price)}</strong></td>
+          <td><strong>${p.stock}</strong> unid.</td>
+          <td>${p.stock <= p.min ? '<span class="badge badge-amber">Stock Bajo</span>' : '<span class="badge badge-green">Óptimo</span>'}</td>
+          <td>
+            <button class="btn btn-outline btn-sm" onclick="adjustStock('${p.id}', 5)">+5</button>
+            <button class="btn btn-outline btn-sm" onclick="adjustStock('${p.id}', -1)">-1</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function adjustStock(prodId, delta) {
+      const comp = getCompany();
+      const prod = comp.products.find(p => p.id === prodId);
+      if (!prod) return;
+      prod.stock = Math.max(0, prod.stock + delta);
+      saveState();
+      refreshAll();
+    }
+
+    function openQuickProductModal() {
+      document.getElementById('product-modal').classList.add('open');
+    }
+
+    function saveNewProduct() {
+      const comp = getCompany();
+      const sku = document.getElementById('np-sku').value.trim() || ('PRD-' + Math.floor(100 + Math.random()*900));
+      const name = document.getElementById('np-name').value.trim();
+      if (!name) { alert('Ingresa el nombre del producto'); return; }
+      const cat = document.getElementById('np-cat').value.trim() || 'General';
+      const stock = parseInt(document.getElementById('np-stock').value) || 0;
+      const cost = parseFloat(document.getElementById('np-cost').value) || 0;
+      const price = parseFloat(document.getElementById('np-price').value) || 0;
+
+      comp.products.unshift({ id: 'p-' + Date.now(), sku, name, cat, cost, price, stock, min: 5 });
+      saveState();
+      closeModal('product-modal');
+      refreshAll();
+    }
+
+    /* CASH CONTROL */
+    function getExpectedCash(comp) {
+      let total = 0;
+      comp.cashMovements.forEach(m => {
+        if (m.method === 'Efectivo') {
+          if (m.type === 'APERTURA' || m.type === 'VENTA' || m.type === 'INGRESO') total += m.amount;
+          if (m.type === 'EGRESO') total -= m.amount;
+        }
+      });
+      return total;
+    }
+
+    function renderCash() {
+      const comp = getCompany();
+      const cashSales = comp.cashMovements.filter(m => m.type === 'VENTA' && m.method === 'Efectivo').reduce((a, b) => a + b.amount, 0);
+      const digitalSales = comp.cashMovements.filter(m => m.type === 'VENTA' && m.method !== 'Efectivo').reduce((a, b) => a + b.amount, 0);
+      const outflows = comp.cashMovements.filter(m => m.type === 'EGRESO').reduce((a, b) => a + b.amount, 0);
+      const expected = getExpectedCash(comp);
+
+      document.getElementById('cash-open-val').textContent = money(comp.openingBalance);
+      document.getElementById('cash-sales-val').textContent = '+ ' + money(cashSales);
+      document.getElementById('cash-digital-val').textContent = money(digitalSales);
+      document.getElementById('cash-out-val').textContent = '- ' + money(outflows);
+      document.getElementById('arqueo-expected').value = money(expected);
+
+      const toggleBtn = document.getElementById('btn-toggle-cash');
+      toggleBtn.textContent = comp.cashOpen ? 'Cerrar Turno' : 'Reabrir Caja';
+      toggleBtn.className = comp.cashOpen ? 'btn btn-danger btn-sm' : 'btn btn-success btn-sm';
+
+      document.getElementById('cash-tbody').innerHTML = [...comp.cashMovements].reverse().map(m => `
+        <tr>
+          <td>${m.time}</td>
+          <td>${m.desc}</td>
+          <td><span class="badge ${m.type === 'EGRESO' ? 'badge-red' : 'badge-green'}">${m.type}</span></td>
+          <td>${m.method}</td>
+          <td><strong>${m.type === 'EGRESO' ? '-' : '+'} ${money(m.amount)}</strong></td>
+        </tr>
+      `).join('');
+    }
+
+    function calcArqueoDiff() {
+      const comp = getCompany();
+      const expected = getExpectedCash(comp);
+      const counted = parseFloat(document.getElementById('arqueo-counted').value);
+      const res = document.getElementById('arqueo-result');
+      if (isNaN(counted)) {
+        res.textContent = 'Ingresa el efectivo contado para verificar cuadre.';
+        res.style.background = '#f8fafc';
+        res.style.color = '#0f172a';
+        return;
+      }
+      const diff = counted - expected;
+      if (Math.abs(diff) < 0.01) {
+        res.textContent = '✅ CUADRE EXACTO: Sin diferencias en caja.';
+        res.style.background = '#dcfce7';
+        res.style.color = '#166534';
+      } else if (diff < 0) {
+        res.textContent = `⚠️ FALTANTE EN CAJA: ${money(Math.abs(diff))}`;
+        res.style.background = '#fee2e2';
+        res.style.color = '#991b1b';
+      } else {
+        res.textContent = `ℹ️ SOBRANTE EN CAJA: ${money(diff)}`;
+        res.style.background = '#dbeafe';
+        res.style.color = '#1e40af';
+      }
+    }
+
+    function openCashMoveModal() {
+      document.getElementById('cash-modal').classList.add('open');
+    }
+
+    function saveCashMove() {
+      const comp = getCompany();
+      const type = document.getElementById('cm-type').value;
+      const desc = document.getElementById('cm-desc').value.trim();
+      const amount = parseFloat(document.getElementById('cm-amount').value);
+      if (!desc || !amount || amount <= 0) { alert('Completa descripción y monto válido.'); return; }
+
+      comp.cashMovements.push({
+        id: 'cm-' + Date.now(), time: new Date().toTimeString().slice(0, 5), desc, type, method: 'Efectivo', amount
+      });
+      saveState();
+      closeModal('cash-modal');
+      refreshAll();
+    }
+
+    function toggleRegisterState() {
+      const comp = getCompany();
+      comp.cashOpen = !comp.cashOpen;
+      saveState();
+      refreshAll();
+    }
+
+    /* SALES */
+    function renderSales() {
+      const comp = getCompany();
+      document.getElementById('sales-tbody').innerHTML = [...comp.sales].reverse().map(s => `
+        <tr>
+          <td><strong>${s.id}</strong></td>
+          <td>${s.type}</td>
+          <td>${s.client} <small style="color:var(--muted);">(${s.doc})</small></td>
+          <td>${s.method}</td>
+          <td>${money(s.igv)}</td>
+          <td><strong>${money(s.total)}</strong></td>
+          <td><span class="badge badge-green">Aceptado SUNAT</span></td>
+          <td><button class="btn btn-outline btn-sm" onclick="reprintById('${s.id}')">🖨️ Ticket</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function reprintById(saleId) {
+      const comp = getCompany();
+      const sale = comp.sales.find(s => s.id === saleId);
+      if (sale) showTicketModal(sale);
+    }
+
+    function exportSalesCSV() {
+      const comp = getCompany();
+      let csv = 'Serie,Tipo,Cliente,Documento,Metodo,Base,IGV,Total,Hora
+';
+      comp.sales.forEach(s => {
+        csv += `${s.id},${s.type},"${s.client}",${s.doc},${s.method},${s.subtotal.toFixed(2)},${s.igv.toFixed(2)},${s.total.toFixed(2)},${s.time}
+`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `reporte_ventas_${comp.id}.csv`;
+      a.click();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    initLogin();
+  </script>
+</body>
+</html>
